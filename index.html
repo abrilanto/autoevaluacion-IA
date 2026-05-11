@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Autoevaluación · Funciones Cognitivas e IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600;9..144,800;9..144,900&family=JetBrains+Mono:wght@400;500;700&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f1419;
+    --paper: #f4efe6;
+    --paper-2: #ebe4d5;
+    --accent: #c2410c;
+    --accent-soft: #f4a261;
+    --rule: #1a1a1a;
+    --muted: #5b5346;
+    --good: #2d6a4f;
+    --warn: #9a3412;
+    --shadow: 0 1px 0 rgba(15,20,25,0.04), 0 8px 24px -12px rgba(15,20,25,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 17px;
+    line-height: 1.55;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(194,65,12,0.05) 0%, transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(45,106,79,0.04) 0%, transparent 40%);
+  }
+
+  .grain {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.35;
+    mix-blend-mode: multiply;
+    z-index: 1;
+    background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.08 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  .container {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 60px 32px 120px;
+    position: relative;
+    z-index: 2;
+  }
+
+  header.masthead {
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 28px;
+    margin-bottom: 56px;
+    position: relative;
+  }
+
+  .eyebrow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 28px;
+  }
+
+  .eyebrow span:last-child {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  h1.title {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: clamp(44px, 6.5vw, 80px);
+    line-height: 0.94;
+    letter-spacing: -0.035em;
+    margin-bottom: 20px;
+    font-variation-settings: "opsz" 144;
+  }
+
+  h1.title em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent);
+  }
+
+  .subtitle {
+    font-family: 'Fraunces', serif;
+    font-size: 19px;
+    font-style: italic;
+    color: var(--muted);
+    max-width: 600px;
+    line-height: 1.5;
+  }
+
+  .meta {
+    display: flex;
+    gap: 32px;
+    margin-top: 32px;
+    flex-wrap: wrap;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+  }
+
+  .meta div { display: flex; flex-direction: column; gap: 4px; }
+  .meta .label { color: var(--muted); text-transform: uppercase; font-size: 10px; letter-spacing: 0.15em; }
+  .meta .value { color: var(--ink); font-weight: 700; }
+
+  .instructions {
+    background: var(--paper-2);
+    border-left: 4px solid var(--accent);
+    padding: 24px 28px;
+    margin-bottom: 64px;
+    position: relative;
+  }
+
+  .instructions h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .instructions p {
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .question {
+    margin-bottom: 56px;
+    position: relative;
+  }
+
+  .question-header {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    margin-bottom: 18px;
+    border-bottom: 1px dashed rgba(15,20,25,0.2);
+    padding-bottom: 14px;
+  }
+
+  .question-number {
+    font-family: 'Fraunces', serif;
+    font-size: 64px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--accent);
+    font-style: italic;
+    flex-shrink: 0;
+    font-variation-settings: "opsz" 144;
+  }
+
+  .question-text {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 140px;
+    padding: 18px 20px;
+    border: 1.5px solid var(--ink);
+    background: rgba(255,255,255,0.5);
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--ink);
+    resize: vertical;
+    transition: all 0.2s ease;
+    box-shadow: var(--shadow);
+  }
+
+  textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(194,65,12,0.12);
+  }
+
+  textarea::placeholder {
+    color: rgba(91,83,70,0.6);
+    font-style: italic;
+  }
+
+  .char-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+    text-align: right;
+    letter-spacing: 0.05em;
+  }
+
+  .submit-section {
+    margin-top: 72px;
+    text-align: center;
+    padding-top: 40px;
+    border-top: 2px solid var(--ink);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 20px 44px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn::after {
+    content: "→";
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    transition: transform 0.25s ease;
+  }
+
+  .btn:hover {
+    background: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(194,65,12,0.3);
+  }
+
+  .btn:hover::after { transform: translateX(6px); }
+
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
+  }
+
+  .btn-secondary:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .results {
+    display: none;
+    margin-top: 80px;
+    animation: slideUp 0.6s ease forwards;
+  }
+
+  .results.visible { display: block; }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .results-header {
+    text-align: center;
+    margin-bottom: 56px;
+    padding: 48px 24px;
+    border: 2px solid var(--ink);
+    background: var(--paper-2);
+    position: relative;
+  }
+
+  .results-header::before {
+    content: "";
+    position: absolute;
+    top: -2px; left: -2px; right: -2px; bottom: -2px;
+    border: 2px solid var(--accent);
+    transform: translate(8px, 8px);
+    z-index: -1;
+  }
+
+  .score-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .score-number {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(80px, 14vw, 140px);
+    font-weight: 900;
+    line-height: 0.9;
+    color: var(--accent);
+    font-variation-settings: "opsz" 144;
+  }
+
+  .score-number .total {
+    color: var(--ink);
+    font-size: 0.5em;
+    font-weight: 400;
+    font-style: italic;
+  }
+
+  .score-message {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-style: italic;
+    margin-top: 16px;
+  }
+
+  .breakdown { margin-bottom: 56px; }
+
+  .breakdown h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 32px;
+    font-weight: 800;
+    margin-bottom: 28px;
+    letter-spacing: -0.02em;
+  }
+
+  .question-result {
+    border-left: 3px solid var(--accent);
+    padding: 20px 24px;
+    margin-bottom: 18px;
+    background: rgba(255,255,255,0.4);
+  }
+
+  .question-result .qr-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 8px;
+  }
+
+  .question-result .qr-title {
+    font-family: 'Fraunces', serif;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .question-result .qr-score {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .qr-score.high { background: var(--good); color: var(--paper); }
+  .qr-score.mid { background: var(--accent-soft); color: var(--ink); }
+  .qr-score.low { background: var(--warn); color: var(--paper); }
+
+  .question-result .qr-feedback {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 6px;
+    font-style: italic;
+  }
+
+  .answer-key {
+    margin-top: 72px;
+    padding-top: 48px;
+    border-top: 2px solid var(--ink);
+  }
+
+  .answer-key h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 40px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    margin-bottom: 8px;
+  }
+
+  .answer-key h3 em {
+    font-style: italic;
+    color: var(--accent);
+    font-weight: 400;
+  }
+
+  .answer-key > p.lead {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    color: var(--muted);
+    margin-bottom: 40px;
+    font-size: 17px;
+  }
+
+  .answer-block {
+    margin-bottom: 48px;
+    padding: 28px;
+    background: var(--paper-2);
+    border-top: 3px solid var(--ink);
+  }
+
+  .answer-block-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .answer-block-num {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 900;
+    font-size: 36px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .answer-block-q {
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .answer-section { margin-top: 20px; }
+
+  .answer-section .answer-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .answer-section .user-answer {
+    background: #fff;
+    padding: 16px 18px;
+    border-left: 3px solid var(--muted);
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 18px;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    font-style: italic;
+    color: var(--muted);
+  }
+
+  .answer-section .user-answer.empty { color: rgba(91,83,70,0.5); }
+
+  .answer-section .correct-answer {
+    background: #fff;
+    padding: 16px 18px;
+    border-left: 3px solid var(--good);
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  footer {
+    margin-top: 96px;
+    padding-top: 32px;
+    border-top: 1px solid rgba(15,20,25,0.15);
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  footer span { color: var(--accent); }
+
+  @media (max-width: 640px) {
+    .container { padding: 40px 20px 80px; }
+    .question-header { flex-direction: column; gap: 4px; }
+    .question-number { font-size: 48px; }
+    .question-text { font-size: 19px; }
+    .btn { padding: 18px 32px; font-size: 12px; }
+    .answer-block { padding: 20px 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<div class="container">
+
+  <header class="masthead">
+    <div class="eyebrow">
+      <span>Brain Motion Project · Cátedra Álvarez Abril</span>
+      <span>Nº 02 / 2026</span>
+    </div>
+    <h1 class="title">Funciones Cognitivas <em>&amp;</em> IA en el Trabajo</h1>
+    <p class="subtitle">Cinco preguntas de desarrollo sobre los conceptos clave del documento "Funciones cognitivas, desempeño laboral e inteligencia artificial".</p>
+    <div class="meta">
+      <div><span class="label">Curso</span><span class="value">Implementación de IA en el Ámbito Empresarial</span></div>
+      <div><span class="label">Modalidad</span><span class="value">Auto-evaluación</span></div>
+      <div><span class="label">Preguntas</span><span class="value">5 · Desarrollo</span></div>
+    </div>
+  </header>
+
+  <div class="instructions">
+    <h2>Instrucciones</h2>
+    <p>Respondé cada pregunta con tus propias palabras. Una vez completadas las cinco, presioná <strong>"Calificar mis respuestas"</strong> para obtener un puntaje. Luego podrás contrastar tus respuestas con la clave en la sección final.</p>
+  </div>
+
+  <form id="quiz">
+
+    <article class="question">
+      <div class="question-header">
+        <div class="question-number">01</div>
+        <div class="question-text">Explicá con tus propias palabras qué son las funciones cognitivas y mencioná al menos tres ejemplos.</div>
+      </div>
+      <textarea data-q="1" placeholder="Escribí tu respuesta acá..." required></textarea>
+      <div class="char-count"><span class="cc">0</span> caracteres</div>
+    </article>
+
+    <article class="question">
+      <div class="question-header">
+        <div class="question-number">02</div>
+        <div class="question-text">¿Por qué se afirma que la inteligencia artificial es una "tecnología con sesgo cognitivo" y en qué se diferencia de las tecnologías tradicionales?</div>
+      </div>
+      <textarea data-q="2" placeholder="Escribí tu respuesta acá..." required></textarea>
+      <div class="char-count"><span class="cc">0</span> caracteres</div>
+    </article>
+
+    <article class="question">
+      <div class="question-header">
+        <div class="question-number">03</div>
+        <div class="question-text">¿Qué es la carga cognitiva y por qué es importante tenerla en cuenta al implementar IA en el trabajo?</div>
+      </div>
+      <textarea data-q="3" placeholder="Escribí tu respuesta acá..." required></textarea>
+      <div class="char-count"><span class="cc">0</span> caracteres</div>
+    </article>
+
+    <article class="question">
+      <div class="question-header">
+        <div class="question-number">04</div>
+        <div class="question-text">Mencioná al menos tres diferencias entre la inteligencia humana y la inteligencia artificial, y explicá por qué son complementarias.</div>
+      </div>
+      <textarea data-q="4" placeholder="Escribí tu respuesta acá..." required></textarea>
+      <div class="char-count"><span class="cc">0</span> caracteres</div>
+    </article>
+
+    <article class="question">
+      <div class="question-header">
+        <div class="question-number">05</div>
+        <div class="question-text">¿Qué tareas conviene delegar en la IA y cuáles deben permanecer en manos humanas? Fundamentá tu respuesta.</div>
+      </div>
+      <textarea data-q="5" placeholder="Escribí tu respuesta acá..." required></textarea>
+      <div class="char-count"><span class="cc">0</span> caracteres</div>
+    </article>
+
+    <div class="submit-section">
+      <button type="button" id="submitBtn" class="btn">Calificar mis respuestas</button>
+    </div>
+  </form>
+
+  <section id="results" class="results">
+    <div class="results-header">
+      <div class="score-label">Tu calificación</div>
+      <div class="score-number"><span id="totalScore">0</span><span class="total"> / 100</span></div>
+      <div class="score-message" id="scoreMessage">—</div>
+    </div>
+
+    <div class="breakdown">
+      <h3>Detalle por pregunta</h3>
+      <div id="breakdownList"></div>
+    </div>
+
+    <div class="submit-section" style="border-top: none; padding-top: 0;">
+      <button type="button" id="retryBtn" class="btn btn-secondary">Volver a intentar</button>
+    </div>
+
+    <section class="answer-key">
+      <h3>Respuestas <em>correctas</em></h3>
+      <p class="lead">Compará tus respuestas con la versión modelo basada en el material de cátedra.</p>
+
+      <div class="answer-block">
+        <div class="answer-block-header">
+          <div class="answer-block-num">01</div>
+          <div class="answer-block-q">¿Qué son las funciones cognitivas? Mencioná tres ejemplos.</div>
+        </div>
+        <div class="answer-section">
+          <span class="answer-label">Tu respuesta</span>
+          <div class="user-answer" data-userans="1">—</div>
+          <span class="answer-label">Respuesta modelo</span>
+          <div class="correct-answer">Las funciones cognitivas son los procesos mentales mediante los cuales el ser humano percibe el entorno, procesa información, le otorga significado y produce respuestas adaptadas a situaciones nuevas. Constituyen la base del aprendizaje, la conducta inteligente, la comunicación y la convivencia. Aunque suelen describirse por separado, en la práctica funcionan de manera integrada. Algunos ejemplos son: la atención (capacidad de seleccionar y mantener el foco en un estímulo relevante), la memoria (almacenamiento, retención y recuperación de información), el lenguaje (producción y comprensión de signos verbales y escritos), el razonamiento (procesos de inferencia lógica), las funciones ejecutivas (planificación, control inhibitorio y toma de decisiones), la percepción y la cognición social. Estas funciones no son fijas: pueden desarrollarse o deteriorarse según el descanso, la motivación, la salud y el entrenamiento.</div>
+        </div>
+      </div>
+
+      <div class="answer-block">
+        <div class="answer-block-header">
+          <div class="answer-block-num">02</div>
+          <div class="answer-block-q">¿Por qué la IA es una "tecnología con sesgo cognitivo"?</div>
+        </div>
+        <div class="answer-section">
+          <span class="answer-label">Tu respuesta</span>
+          <div class="user-answer" data-userans="2">—</div>
+          <span class="answer-label">Respuesta modelo</span>
+          <div class="correct-answer">Se afirma que la inteligencia artificial es una tecnología con sesgo cognitivo porque, a diferencia de las máquinas tradicionales que extendían las capacidades físicas del ser humano (como una grúa o un martillo neumático extienden la fuerza), la IA extiende sus capacidades mentales. Es decir, opera en el mismo terreno donde opera la mente humana: procesa información, recupera y sintetiza datos, produce lenguaje, detecta patrones, genera ideas y sostiene conversaciones. Estas operaciones imitan funcionalmente algunas tareas cognitivas humanas, aunque no son equivalentes: la IA no comprende en sentido pleno, no tiene experiencia subjetiva ni emociones, y depende exclusivamente de los datos con los que fue entrenada. La principal diferencia con las tecnologías tradicionales es entonces el plano en el que actúa: la IA es una extensión de la mente, no del cuerpo.</div>
+        </div>
+      </div>
+
+      <div class="answer-block">
+        <div class="answer-block-header">
+          <div class="answer-block-num">03</div>
+          <div class="answer-block-q">¿Qué es la carga cognitiva y por qué importa al implementar IA?</div>
+        </div>
+        <div class="answer-section">
+          <span class="answer-label">Tu respuesta</span>
+          <div class="user-answer" data-userans="3">—</div>
+          <span class="answer-label">Respuesta modelo</span>
+          <div class="correct-answer">La carga cognitiva es la cantidad de recursos mentales que una tarea demanda en un momento dado. Cuando la carga supera los recursos disponibles, el desempeño se deteriora: aparecen errores, disminuye la creatividad y aumenta la fatiga. Las jornadas laborales modernas, dominadas por interrupciones, multitarea y exceso de información, se caracterizan por niveles de carga cognitiva sostenidamente altos. Tenerla en cuenta al implementar IA es fundamental porque allí radica uno de los mayores aportes de esta tecnología: no en reemplazar al trabajador, sino en aliviar la carga cognitiva asociada a tareas repetitivas, intensivas en datos o de alta demanda atencional pero bajo valor creativo. De este modo, la persona libera energía mental para las actividades que sí requieren juicio, creatividad, empatía o decisiones complejas, mejorando tanto el bienestar como la calidad del desempeño.</div>
+        </div>
+      </div>
+
+      <div class="answer-block">
+        <div class="answer-block-header">
+          <div class="answer-block-num">04</div>
+          <div class="answer-block-q">Diferencias entre inteligencia humana e IA: ¿por qué son complementarias?</div>
+        </div>
+        <div class="answer-section">
+          <span class="answer-label">Tu respuesta</span>
+          <div class="user-answer" data-userans="4">—</div>
+          <span class="answer-label">Respuesta modelo</span>
+          <div class="correct-answer">La inteligencia humana y la inteligencia artificial presentan fortalezas y limitaciones complementarias. Algunas diferencias clave son: (1) Velocidad y volumen: la mente humana se limita por la atención y la fatiga, mientras que la IA procesa grandes volúmenes de información en segundos. (2) Comprensión profunda: el humano capta el sentido, el contexto y los matices culturales, mientras que la IA imita la comprensión a partir de patrones estadísticos. (3) Juicio ético y valores: las personas pueden deliberar moralmente en situaciones nuevas; la IA solo refleja los valores presentes en sus datos de entrenamiento. (4) Empatía y vínculo: el humano construye relaciones y confianza reales, la IA solo simula tono empático. (5) Creatividad: el humano origina ideas desde la experiencia vivida, la IA recombina variantes a gran escala. Son complementarias porque ni la IA puede reemplazar el juicio, la sensibilidad y la ética humanos, ni la persona puede competir con la velocidad y el volumen de procesamiento de la IA. Lo más productivo es construir una colaboración inteligente entre ambas.</div>
+        </div>
+      </div>
+
+      <div class="answer-block">
+        <div class="answer-block-header">
+          <div class="answer-block-num">05</div>
+          <div class="answer-block-q">¿Qué tareas delegar en la IA y cuáles dejar en manos humanas?</div>
+        </div>
+        <div class="answer-section">
+          <span class="answer-label">Tu respuesta</span>
+          <div class="user-answer" data-userans="5">—</div>
+          <span class="answer-label">Respuesta modelo</span>
+          <div class="correct-answer">La regla práctica que propone el documento es delegar en la IA las tareas repetitivas, intensivas en datos o de bajo valor cognitivo (por ejemplo: resumir documentos extensos, buscar información, redactar borradores, traducir textos, organizar agendas, detectar patrones en grandes volúmenes de datos o generar variantes creativas iniciales). Estas tareas demandan mucha atención y memoria operativa pero aportan poco valor humano diferencial. En cambio, deben permanecer en manos de las personas todas las tareas que requieren juicio, vínculo, ética o creatividad genuina: la toma de decisiones complejas, la interpretación de información sensible, la construcción de relaciones de confianza, la deliberación moral, la sensibilidad cultural y la creatividad nacida de la experiencia vivida. Esta distinción es importante porque las funciones cognitivas que definen lo humano (empatía, juicio ético, creatividad, vínculos) se entrenan con práctica: si se delegan masivamente en la IA, se atrofian. La organización debe garantizar que estas capacidades sigan ejercitándose y diseñar flujos donde la IA alivie carga sin sustituir lo esencialmente humano.</div>
+        </div>
+      </div>
+
+    </section>
+  </section>
+
+  <footer>
+    <p>Brain Motion Project · <span>Material de Cátedra</span> · A. Álvarez Abril</p>
+  </footer>
+
+</div>
+
+<script>
+  // ============================================
+  // KEYWORD-BASED SCORING
+  // ============================================
+
+  const rubric = {
+    1: {
+      concepts: [
+        ["proceso", "procesos", "mental", "mentales"],
+        ["percibir", "percibe", "procesar", "procesa", "información"],
+        ["significado", "respuestas", "adaptadas", "adapta", "situaciones"],
+        ["aprendizaje", "conducta", "comunicación", "convivencia", "base"],
+        ["atención", "memoria", "lenguaje", "razonamiento", "percepción", "funciones ejecutivas", "cognición social"],
+        ["integrada", "integrado", "interrelacionadas", "interrelacionados", "combinan", "combinada", "entrenar", "desarrollarse", "deterioran"]
+      ],
+      label: "Definición de funciones cognitivas"
+    },
+    2: {
+      concepts: [
+        ["cognitivo", "cognitiva", "mente", "mental", "mentales"],
+        ["extiende", "extender", "extensión", "amplía", "amplifica", "potencia"],
+        ["capacidad", "capacidades", "humana", "humanas", "humano"],
+        ["tradicional", "tradicionales", "física", "físicas", "cuerpo", "fuerza", "máquina"],
+        ["procesa", "procesar", "información", "lenguaje", "patrones", "datos"],
+        ["no comprende", "no equivalente", "no tiene", "sin experiencia", "subjetiva", "emocion", "entrenamiento", "entrenada", "imita", "imitan"]
+      ],
+      label: "IA como tecnología cognitiva"
+    },
+    3: {
+      concepts: [
+        ["recursos", "mentales", "demanda", "demandar"],
+        ["tarea", "tareas", "momento", "cantidad"],
+        ["supera", "supere", "sobrecarga", "excede", "deteriora", "error", "errores", "fatiga"],
+        ["interrupciones", "multitarea", "exceso", "información", "jornada", "moderna"],
+        ["aliviar", "alivia", "reducir", "liberar", "libera", "energía"],
+        ["repetitivas", "repetitiva", "datos", "atencional", "valor", "creatividad", "juicio", "humano"]
+      ],
+      label: "Carga cognitiva"
+    },
+    4: {
+      concepts: [
+        ["velocidad", "volumen", "rápido", "rápida", "segundos", "fatiga", "atención"],
+        ["comprensión", "comprende", "sentido", "contexto", "matices", "patrones", "estadísticos"],
+        ["ético", "ética", "valor", "valores", "moral", "juicio", "deliberación", "deliberar"],
+        ["empatía", "empática", "vínculo", "vínculos", "relación", "relaciones", "confianza", "afectiva"],
+        ["creatividad", "creativa", "experiencia", "vivida", "originar", "recombina", "recombinar", "variantes"],
+        ["complementaria", "complementarias", "complementan", "colaboración", "colaborar", "juntos", "no reemplaza", "no compite", "no sustituye"]
+      ],
+      label: "Diferencias y complementariedad humano-IA"
+    },
+    5: {
+      concepts: [
+        ["delegar", "delegan", "ia", "repetitiva", "repetitivas", "datos", "bajo valor"],
+        ["resumir", "buscar", "redactar", "traducir", "organizar", "detectar", "patrones", "agenda", "agendas"],
+        ["humano", "humana", "persona", "personas", "manos"],
+        ["juicio", "vínculo", "vínculos", "ética", "ético", "creatividad", "empatía", "decisiones", "decisión"],
+        ["complejas", "compleja", "sensible", "moral", "cultural", "confianza", "relación"],
+        ["atrofian", "atrofiar", "ejercitar", "ejercita", "práctica", "entrenan", "preserva", "preservar", "esencial", "esencialmente"]
+      ],
+      label: "Delegación de tareas: IA vs. humano"
+    }
+  };
+
+  function normalize(text) {
+    return text
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+  }
+
+  function scoreAnswer(answer, conceptGroups) {
+    if (!answer || answer.trim().length < 15) return 0;
+    const normAnswer = normalize(answer);
+    let matched = 0;
+    for (const group of conceptGroups) {
+      const found = group.some(kw => normAnswer.includes(normalize(kw)));
+      if (found) matched++;
+    }
+    const wordCount = answer.trim().split(/\s+/).length;
+    let lengthFactor = 1;
+    if (wordCount < 25) lengthFactor = 0.6;
+    else if (wordCount < 40) lengthFactor = 0.85;
+
+    const rawRatio = matched / conceptGroups.length;
+    return Math.min(1, rawRatio * lengthFactor);
+  }
+
+  function getScoreMessage(total) {
+    if (total >= 90) return "Excelente. Dominás muy bien los conceptos clave.";
+    if (total >= 75) return "Muy buen trabajo. Conocés los conceptos centrales.";
+    if (total >= 60) return "Aprobado. Hay aspectos para profundizar.";
+    if (total >= 40) return "Necesitás repasar el material. Revisá las respuestas modelo.";
+    return "Te recomendamos volver al texto y rehacer la actividad.";
+  }
+
+  function classifyScore(score20) {
+    if (score20 >= 15) return "high";
+    if (score20 >= 9) return "mid";
+    return "low";
+  }
+
+  function feedbackFor(score20) {
+    const pct = score20 / 20;
+    if (pct >= 0.85) return "Respuesta completa y bien estructurada.";
+    if (pct >= 0.6) return "Buena respuesta. Faltan algunos conceptos clave.";
+    if (pct >= 0.35) return "Respuesta parcial. Repasá los conceptos centrales.";
+    if (pct > 0) return "Respuesta muy breve o incompleta.";
+    return "No se detectaron los conceptos clave.";
+  }
+
+  document.querySelectorAll('textarea').forEach(ta => {
+    const counter = ta.parentElement.querySelector('.cc');
+    ta.addEventListener('input', () => {
+      counter.textContent = ta.value.length;
+    });
+  });
+
+  const submitBtn = document.getElementById('submitBtn');
+  const resultsSection = document.getElementById('results');
+  const breakdownList = document.getElementById('breakdownList');
+  const totalScoreEl = document.getElementById('totalScore');
+  const scoreMessageEl = document.getElementById('scoreMessage');
+
+  submitBtn.addEventListener('click', () => {
+    const textareas = document.querySelectorAll('textarea');
+    const empty = Array.from(textareas).filter(t => t.value.trim().length < 10);
+    if (empty.length > 0) {
+      alert(`Faltan ${empty.length} respuesta(s) por completar (al menos 10 caracteres cada una).`);
+      empty[0].focus();
+      return;
+    }
+
+    let total = 0;
+    breakdownList.innerHTML = '';
+
+    for (let q = 1; q <= 5; q++) {
+      const ta = document.querySelector(`textarea[data-q="${q}"]`);
+      const answer = ta.value.trim();
+      const ratio = scoreAnswer(answer, rubric[q].concepts);
+      const points = Math.round(ratio * 20);
+      total += points;
+
+      const userAnsEl = document.querySelector(`.user-answer[data-userans="${q}"]`);
+      if (answer) {
+        userAnsEl.textContent = answer;
+        userAnsEl.classList.remove('empty');
+      } else {
+        userAnsEl.textContent = '(Sin respuesta)';
+        userAnsEl.classList.add('empty');
+      }
+
+      const card = document.createElement('div');
+      card.className = 'question-result';
+      const cls = classifyScore(points);
+      card.innerHTML = `
+        <div class="qr-header">
+          <div class="qr-title">${q}. ${rubric[q].label}</div>
+          <div class="qr-score ${cls}">${points} / 20</div>
+        </div>
+        <div class="qr-feedback">${feedbackFor(points)}</div>
+      `;
+      breakdownList.appendChild(card);
+    }
+
+    totalScoreEl.textContent = '0';
+    scoreMessageEl.textContent = getScoreMessage(total);
+    resultsSection.classList.add('visible');
+
+    let current = 0;
+    const step = Math.max(1, Math.floor(total / 30));
+    const interval = setInterval(() => {
+      current += step;
+      if (current >= total) { current = total; clearInterval(interval); }
+      totalScoreEl.textContent = current;
+    }, 30);
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Evaluación completada';
+
+    setTimeout(() => {
+      resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 200);
+  });
+
+  document.getElementById('retryBtn').addEventListener('click', () => {
+    if (!confirm('¿Querés borrar tus respuestas y volver a empezar?')) return;
+    document.querySelectorAll('textarea').forEach(t => {
+      t.value = '';
+      t.parentElement.querySelector('.cc').textContent = '0';
+    });
+    resultsSection.classList.remove('visible');
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Calificar mis respuestas';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>
+</body>
+</html>
